@@ -1,144 +1,155 @@
-# [GitHub Stats Visualization](https://github.com/ByteTimes/github-stats)
+# [GitHub Stats 可视化](https://github.com/ByteTimes/github-stats)
 
-<!--
-https://github.community/t/support-theme-context-for-images-in-light-vs-dark-mode/147981/84
--->
+
+<div align="center">
 <a href="https://github.com/ByteTimes/github-stats">
-<img src="https://raw.githubusercontent.com/ByteTimes/github-stats/master/generated/overview.svg#gh-dark-mode-only" />
-<img src="https://raw.githubusercontent.com/ByteTimes/github-stats/master/generated/languages.svg#gh-dark-mode-only" />
-<img src="https://raw.githubusercontent.com/ByteTimes/github-stats/master/generated/overview.svg#gh-light-mode-only" />
-<img src="https://raw.githubusercontent.com/ByteTimes/github-stats/master/generated/languages.svg#gh-light-mode-only" />
+<img src="https://github.com/ByteTimes/github-stats/blob/generated/overview.svg#gh-dark-mode-only" />
+<img src="https://github.com/ByteTimes/github-stats/blob/generated/languages.svg#gh-dark-mode-only" />
+<img src="https://github.com/ByteTimes/github-stats/blob/generated/overview.svg#gh-light-mode-only" />
+<img src="https://github.com/ByteTimes/github-stats/blob/generated/languages.svg#gh-light-mode-only" />
 </a>
+</div>
 
-Generate visualizations of GitHub user and repository statistics with GitHub
-Actions. Visualizations can include data for both private repositories, and for
-repositories you have contributed to, but do not own.
+## 项目背景
+使用 GitHub Actions 生成 GitHub 用户与仓库统计数据的可视化图表。可视化内容可以包含私有仓库的数据，以及你参与贡献但并不拥有的仓库的数据。无需自建服务器即可定期根据最新统计重新生成图片。同样，由于分析代码是由用户自己通过 GitHub Actions 运行的，用户可以使用自己的 GitHub 访问令牌来收集外部服务无法访问的私有仓库统计数据。
 
-Generated images automatically switch between GitHub light theme and GitHub
-dark theme.
+生成的图片会在 GitHub 浅色主题与深色主题之间自动切换。
 
-## Background
+## 安装方式
 
-When someone views a profile on GitHub, it is often because they are curious
-about a user's open source projects and contributions. Unfortunately, that
-user's stars, forks, and pinned repositories do not necessarily reflect the
-contributions they make to private repositories. The data likewise does not
-present a complete picture of the user's total contributions beyond the current
-year.
+### 生成属于自己的统计图片：
+**复制本仓库、创建 GitHub API 令牌、把令牌添加到仓库、运行 Actions 工作流，然后获取图片。**
 
-This project aims to collect a variety of profile and repository statistics
-using the GitHub API. It then generates images that can be displayed in
-repository READMEs, or in a user's [Profile
-README](https://docs.github.com/en/github/setting-up-and-managing-your-github-profile/managing-your-profile-readme).
+#### 一. 生成个人访问令牌
+ 创建一个具有 `read:user`、`user:email` 和 `repo` 权限的「经典（classic）」[个人访问令牌。](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+ 
+   1. [前往「个人访问令牌（经典）」页面。](https://github.com/settings/tokens) 在新标签页中打开该链接，或按以下步骤操作。
+      - 点击右上角的头像，在下拉菜单中选择 "Settings"（设置）。
+      - 在左侧菜单中点击 "Developer settings"（开发者设置）。
+      - 点击 "Personal access tokens"（个人访问令牌），然后在左侧菜单中选择 "Tokens (classic)"（经典令牌）。
+   2. 点击右上角的 "Generate new token"（生成新令牌），然后在下拉菜单中选择 "Generate new token (classic)"（生成新令牌（经典））。
+   3. 将过期时间设为 "none"（永不过期），除非你希望定期重新生成该令牌。
+   4. 勾选 `read:user`、`user:email` 和 `repo` 权限。
+      - 读取用户和仓库元数据以计算统计结果，需要 `read:user` 和 `repo` 权限。
+      - 在本地克隆仓库计算改动代码行数时，要正确地将 commit 归属到用户，需要 `user:email` 权限。
+   5. 点击底部绿色的 "Generate token"（生成令牌）按钮。
+   6. **复制令牌并妥善保存。** 一旦丢失将无法再次查看，只能重新生成一个新的。我会把它连同 GitHub 账号信息一起保存在密码管理器里。
+   7. 用户个人访问令牌可能需要一些时间才会生效。
 
-Since the project runs on GitHub Actions, no server is required to regularly
-regenerate the images with updated statistics. Likewise, since the user runs
-the analysis code themselves via GitHub Actions, they can use their GitHub
-access token to collect statistics on private repositories that an external
-service would be unable to access.
+#### 二. 复制一份本仓库
+   
+点击[此处](https://github.com/ByteTimes/github-stats/generate)复制一份本仓库。
+   - 也可以点击页面左上方绿色的大按钮 "Use this template"（使用此模板），然后点击 "Create a new repository"（创建新仓库）。
+   - 注意：这**不同于** Fork，因为它是全新复制一份，不会带上的提交历史。
 
-## Disclaimer
+#### 三. 创建Actions 工作流
 
-If the project is used with an access token that has sufficient permissions to
-read private repositories, it may leak details about those repositories in
-error messages. For example, the `aiohttp` library—used for asynchronous API
-requests—may include the requested URL in exceptions, which can leak the name
-of private repositories. If there is an exception caused by `aiohttp`, this
-exception will be viewable in the Actions tab of the repository fork, and
-anyone may be able to see the name of one or more private repositories.
+1. 创建一个名为 `ACCESS_TOKEN` 的新仓库密钥（Repository secret），填入第一步得到的个人访问令牌。
+   1. [点击此链接，前往你复制出的仓库的 "New secret"（新建密钥）页面。](../../settings/secrets/actions/new)
+      - 如果该链接不可用，请从你复制出的仓库页面点击进入。
+      - 也可以手动进入：
+        1. 点击你复制出的仓库的 "Settings"（设置）。
+        2. 点击左侧的 "Secrets and variables"（密钥与变量），然后在下拉菜单中选择 "Actions"。
+        3. 在 "Actions secrets and variables" 页面上点击绿色的 "New repository secret"（新建仓库密钥）按钮。
+   2. 将密钥命名为 `ACCESS_TOKEN`。
+   3. 把第一步的个人访问令牌粘贴到大大的 "Secret"（密钥）文本框中。
+2. （可选）添加其他密钥以进行更多配置。
+   - 若要从汇总统计中排除某些仓库，请将它们以逗号分隔添加到名为 `EXCLUDE_REPOS` 的密钥中。
+     - 若要让你复制出的这份仓库不出现在统计中，请把它加入此列表。
+   - 若要从汇总统计中排除某些编程语言，请将它们以逗号分隔添加到名为 `EXCLUDE_LANGS` 的密钥中。
+     - 语言名称不区分大小写，可以包含空格。
+     - 语言名称可查看[命令行工具生成的本地统计文件](#列出所有语言)，或参考 [GitHub linguist 使用的语言列表](https://github.com/github-linguist/linguist/blob/537297cdae3ab05f8d5dd1c03627a5bd73707b19/lib/linguist/languages.yml)（GitHub 后端语言分析所依据的列表）。
+   - `EXCLUDE_REPOS` 和 `EXCLUDE_LANGS` 的列表支持通配符（glob）模式。例如，要排除用户 "ByteTimes" 的所有仓库，可在 `EXCLUDE_REPOS` 中添加 `ByteTimes/*`。
+   - 这些配置也可以直接写在 [Actions 工作流](.github/workflows/main.yml) 中，但如果你希望仓库名或语言保持私密，建议将它们设为密钥。
+   - 其他配置选项可以通过直接编辑 [Actions 工作流](.github/workflows/main.yml)，以环境变量或命令行参数的形式设置。
 
-Due to some issues with the GitHub statistics API, there are some situations
-where it returns inaccurate results. Specifically, the repository view count
-statistics and total lines of code modified are probably somewhat inaccurate.
-Unexpectedly, these values will become more accurate over time as GitHub
-caches statistics for your repositories. Additionally, repositories that were
-last contributed to more than a year ago may not be included in the statistics
-due to limitations in the results returned by the API.
+#### 四. 运行工作流，生成图片
 
-
-# Installation
-
-<!-- TODO: Add details and screenshots -->
-
-1. Create a personal access token (not the default GitHub Actions token) using
-   the instructions
-   [here](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token).
-   Personal access token must have permissions: `read:user` and `repo`. Copy
-   the access token when it is generated – if you lose it, you will have to
-   regenerate the token.
-2. Create a copy of this repository by clicking
-   [here](https://github.com/ByteTimes/github-stats/generate). Note: this is
-   **not** the same as forking a copy because it copies everything fresh,
-   without the huge commit history. 
-3. Go to the "Secrets" page of your copy of the repository. If this is the
-   README of your copy, click [this link](../../settings/secrets/actions) to go
-   to the "Secrets" page. Otherwise, go to the "Settings" tab of the
-   newly-created repository and go to the "Secrets" page (bottom left).
-4. Create a new secret with the name `ACCESS_TOKEN` and paste the copied
-   personal access token as the value.
-5. It is possible to change the type of statistics reported by adding other
-   repository secrets. 
-   - To ignore certain repos, add them (in owner/name format e.g.,
-     `jstrieb/github-stats`) separated by commas to a new secret—created as
-     before—called `EXCLUDED`.
-   - To ignore certain languages, add them (separated by commas) to a new
-     secret called `EXCLUDED_LANGS`. For example, to exclude HTML and TeX you
-     could set the value to `html,tex`.
-   - To show statistics only for "owned" repositories and not forks with
-     contributions, add an environment variable (under the `env` header in the
-     [main
-     workflow](https://github.com/ByteTimes/github-stats/blob/master/.github/workflows/main.yml))
-     called `EXCLUDE_FORKED_REPOS` with a value of `true`.
-6. Go to the [Actions
-   Page](../../actions?query=workflow%3A"Generate+Stats+Images") and press "Run
-   Workflow" on the right side of the screen to generate images for the first
-   time. 
-   - The images will be automatically regenerated every 24 hours, but they can
-     be regenerated manually by running the workflow this way.
-7. Take a look at the images that have been created in the
-   [`generated`](generated) folder.
-8. To add your statistics to your GitHub Profile README, copy and paste the
-   following lines of code into your markdown content. Change the `username`
-   value to your GitHub username.
-   ```md
-   ![](https://raw.githubusercontent.com/username/github-stats/master/generated/overview.svg#gh-dark-mode-only)
-   ![](https://raw.githubusercontent.com/username/github-stats/master/generated/overview.svg#gh-light-mode-only)
+1. 前往 [Actions 页面](../../actions?query=workflow%3A"Generate+Stats+Images")，点击屏幕右侧的 "Run Workflow"（运行工作流）首次生成图片。
+   - 图片每 24 小时自动重新生成一次，但也可以按上述方式手动运行工作流来重新生成。
+2. 查看在 [`generated` 分支](tree/generated/) 上生成的图片。
+   - [`overview.svg`](tree/generated/overview.svg) 文件。
+   - [`languages.svg`](tree/generated/languages.svg) 文件。
+3. 要把统计数据添加到你的 GitHub 个人主页 README，请将以下代码行复制粘贴到你的 Markdown 内容中。
+   - 将下面链接中的 `[USERNAME]` 替换为你自己的用户名。
+   ``` markdown
+   ![](https://github.com/[USERNAME]/github-stats/blob/generated/overview.svg#gh-dark-mode-only)
+   ![](https://github.com/[USERNAME]/github-stats/blob/generated/overview.svg#gh-light-mode-only)
+   ![](https://github.com/[USERNAME]/github-stats/blob/generated/languages.svg#gh-dark-mode-only)
+   ![](https://github.com/[USERNAME]/github-stats/blob/generated/languages.svg#gh-light-mode-only)
+   [Created by `ByteTimes/github-stats`.](https://github.com/ByteTimes/github-stats)
    ```
-   ```md
-   ![](https://raw.githubusercontent.com/username/github-stats/master/generated/languages.svg#gh-dark-mode-only)
-   ![](https://raw.githubusercontent.com/username/github-stats/master/generated/languages.svg#gh-light-mode-only)
-   ```
-9. Link back to this repository so that others can generate their own
-   statistics images.
-10. Star this repo if you like it!
 
 
-# Support the Project
+## 免责声明
 
-There are a few things you can do to support the project:
+GitHub 统计 API 在某些情况下返回的结果并不准确：
 
-- Star the repository (and follow me on GitHub for more)
-- Share and upvote on sites like Twitter, Reddit, and Hacker News
-- Report any bugs, glitches, or errors that you find
+- 修改的总代码行数可能偏高或偏低
+  - GitHub 会把对 `package-lock.json` 这类文件的改动也计入其中，可能让行数以令人意外的方式膨胀
+  - 另一方面，对于提交数超过 10,000 次的仓库，GitHub 拒绝统计其代码行数，因此对这些仓库的贡献完全不会反映在数据中
+  - [GitHub 用于计算贡献者统计数据的 API 接口已不再可靠](https://github.com/orgs/community/discussions/192970)，因此我们改为自行计算：在本地克隆每个仓库，并用 `git` 命令行工具统计改动行数
+    - 与 GitHub 的结果相比，我们计算的总数可能偏低，因为 GitHub 能正确地把由多位作者共同完成、最终由某一位作者 squash 合并的 Pull Request 中的贡献归属给各位作者
+    - 对于使用未关联到账号的旧邮箱地址提交的 commit，GitHub 也能正确归属，而我们可能会漏掉
+- 仓库访问量统计通常偏低，且许多来源站点未被记录
+  - 如果你没有权限查看某个仓库的访问量，该仓库的访问量会被记为 0 —— 这种情况常见于你只提交过 Pull Request 的外部仓库
+- 只统计有 commit 贡献的仓库，因此如果你只在某个仓库提过 Issue，它不会出现在统计中
+  - 你自己创建并拥有的仓库，如果你从未提交过代码，或者提交时使用的邮箱未关联到你的 GitHub 账号，也可能不会被计入
 
-These things motivate me to keep sharing what I build, and they provide
-validation that my work is appreciated! They also help me improve the
-project. Thanks in advance!
+如果计算出的数字看起来奇怪，请在本地运行命令行工具并导出 JSON 输出，以找出是哪些仓库以出乎意料的方式拉偏了统计结果。相关技巧见[下文](#分析数据)。
 
-If you are insistent on spending money to show your support, I encourage you to
-instead make a generous donation to one of the following organizations. By advocating
-for Internet freedoms, organizations like these help me to feel comfortable
-releasing work publicly on the Web.
+## 分析数据
 
-- [Electronic Frontier Foundation](https://supporters.eff.org/donate/)
-- [Signal Foundation](https://signal.org/donate/)
-- [Mozilla](https://donate.mozilla.org/en-US/)
-- [The Internet Archive](https://archive.org/donate/index.php)
+在本地运行 `github-stats` 命令行工具（可在 [releases](https://github.com/ByteTimes/github-stats/releases/latest) 页面获取），通过 `--json-output-file` 命令行参数即可将原始统计数据导出为 JSON 文件。
+
+``` bash
+# Instructions for Linux. Change the filename at the end of the URL for macOS.
+sudo curl \
+    --location \
+    --output '/usr/local/bin/github-stats' \
+    'https://github.com/ByteTimes/github-stats/releases/latest/download/github-stats_x86_64-linux'
+sudo chmod +x /usr/local/bin/github-stats
+
+github-stats --version
+
+github-stats --access-token [YOUR API KEY] --json-output-file stats.json --debug
+```
+
+然后，你可以把 JSON 文件导入自己喜欢的编程语言开始分析。我个人偏好在命令行中使用 [`jq`](https://github.com/jqlang/jq)。以下示例均假设 JSON 文件保存为 `stats.json`。
 
 
-# Related Projects
+### 列出全部
 
-- Inspired by a desire to improve upon
-  [anuraghazra/github-readme-stats](https://github.com/anuraghazra/github-readme-stats)
-- Makes use of [GitHub Octicons](https://primer.style/octicons/) to precisely
-  match the GitHub UI
+列出所有仓库，按访问量从低到高排序（访问量最高的在最下面）。
+
+``` bash
+jq '.repositories | sort_by(.views) | del(.[].languages)' stats.json
+```
+
+在该命令中，可把 `.views` 替换为其他字段名（如 `.lines_changed` 或 `.stars`），以按该字段排序。命令中使用 `del()` 移除了 languages 字段，因为它会让输出显得杂乱、不易阅读。
+
+
+### 列出所有语言
+
+列出所有编程语言，按使用量从低到高排序（使用最多的在最下面）。
+
+``` bash
+jq --raw-output '
+  [.repositories[].languages[]] 
+    | group_by(.name) 
+    | sort_by([.[].size] | add) 
+    | .[] 
+    | "\(.[0].name): \([.[].size] | add)"
+' stats.json
+```
+
+
+## 项目状态
+
+本项目目前处于积极维护状态（自用）。本项目所使用的 GitHub API 接口可用且保持不变，它就会继续正常工作。
+
+
+## 相关项目
+
+- 项目原代码来源于 [github-stats](https://github.com/jstrieb/github-stats))
+- 使用 [GitHub Octicons](https://primer.style/octicons/) 以精确匹配 GitHub 界面风格
