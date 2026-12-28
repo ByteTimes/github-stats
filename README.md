@@ -156,5 +156,5 @@ jq --raw-output '
 
 ## 相关项目
 
-- 项目原代码来源于 [github-stats](https://github.com/jstrieb/github-stats))
+- 项目源代码来源于 [github-stats](https://github.com/jstrieb/github-stats))
 - 使用 [GitHub Octicons](https://primer.style/octicons/) 以精确匹配 GitHub 界面风格
