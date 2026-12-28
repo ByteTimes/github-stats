@@ -1,5 +1,10 @@
 
-# [GitHub Stats 可视化](https://github.com/ByteTimes/github-stats)
+
+<div align="center">
+  <img src="https://res.cloudinary.com/anuraghazra/image/upload/v1594908242/logo_ccswme.svg" width="100px" alt="GitHub Readme Stats" />
+  <h1 style="font-size: 28px; margin: 10px 0;">GitHub Stats 可视化</h1>
+  <p>使用 GitHub Actions 生成 GitHub 用户与仓库统计数据的可视化图表!</p>
+</div>
 
 <div align="center">
 <a href="https://github.com/ByteTimes/github-stats">
