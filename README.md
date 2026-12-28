@@ -1,7 +1,5 @@
-<center>
-# [GitHub Stats 可视化](https://github.com/ByteTimes/github-stats)
-</center>
 
+# [GitHub Stats 可视化](https://github.com/ByteTimes/github-stats)
 
 <div align="center">
 <a href="https://github.com/ByteTimes/github-stats">
