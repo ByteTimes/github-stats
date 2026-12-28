@@ -1,4 +1,4 @@
-# [GitHub Stats 可视化](https://github.com/ByteTimes/github-stats)
+# <center>[GitHub Stats 可视化](https://github.com/ByteTimes/github-stats)</center>
 
 
 <div align="center">
